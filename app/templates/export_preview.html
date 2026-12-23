@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Export preview — Worklane{% endblock %}
+{% block content %}
+<h1>Remote file preview</h1>
+<div class="card">
+  <p class="muted">HTTP {{ status }}</p>
+  <pre>{{ snippet }}</pre>
+</div>
+{% endblock %}

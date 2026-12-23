@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Pricing — Worklane{% endblock %}
+{% block content %}
+<h1>Pricing</h1>
+<div class="grid">
+  {% for p in plans %}
+  <div class="card">
+    <h2>{{ p.name }}</h2>
+    <div class="stat">${{ "%.0f"|format(p.price_cents / 100) }}<span class="stat-label">/mo</span></div>
+    <p class="muted">{{ p.description }}</p>
+    <ul class="muted">
+      <li>{{ p.seat_limit }} seats included</li>
+      {% for k, v in p.features.items() %}<li>{{ k }}: {{ v }}</li>{% endfor %}
+    </ul>
+    <a class="btn" href="/signup">Choose {{ p.name }}</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+<div class="card">
+<table>
+  <thead><tr><th>ID</th><th>Email</th><th>Name</th></tr></thead>
+  <tbody>
+  {% for r in results %}
+  <tr><td>{{ r.id }}</td><td class="muted">{{ r.email }}</td><td>{{ r.display_name or "—" }}</td></tr>
+  {% else %}
+  <tr><td colspan="3" class="muted">No matches.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>

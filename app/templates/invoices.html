@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Invoices — Worklane{% endblock %}
+{% block content %}
+<h1>Invoices</h1>
+<form method="get" action="/billing/invoices" class="card" style="display:flex; gap:8px;">
+  <input name="number" value="{{ number }}" placeholder="Search invoice number…" style="flex:1;">
+  <button type="submit">Search</button>
+</form>
+<div class="card">
+<table>
+  <thead><tr><th>Number</th><th>Org</th><th>Amount</th><th>Status</th><th>Period</th></tr></thead>
+  <tbody>
+  {% for inv in invoices %}
+    <tr>
+      <td><a href="/billing/invoices/{{ inv.id }}">{{ inv.number }}</a></td>
+      <td class="muted">{{ inv.org_id }}</td>
+      <td>${{ "%.2f"|format(inv.amount_cents / 100) }}</td>
+      <td>{{ inv.status }}</td>
+      <td class="muted">{{ inv.period_start.strftime("%Y-%m-%d") }} → {{ inv.period_end.strftime("%Y-%m-%d") }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">No invoices.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

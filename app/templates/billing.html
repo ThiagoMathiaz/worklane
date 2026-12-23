@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Billing — Worklane{% endblock %}
+{% block content %}
+<h1>Billing</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<div class="grid" style="grid-template-columns: 1fr 1fr 1fr;">
+  <div class="card">
+    <div class="stat-label">Current plan</div>
+    <div class="stat">{{ plan.name if plan else sub.plan_code }}</div>
+    <p class="muted">{{ sub.status }} · renews {{ sub.current_period_end.strftime("%Y-%m-%d") }}</p>
+    {% if sub.coupon_code %}<p class="muted">coupon: {{ sub.coupon_code }}</p>{% endif %}
+    {% if sub.cancel_at_period_end %}<p class="muted">cancels at period end</p>{% endif %}
+  </div>
+  <div class="card">
+    <div class="stat-label">Seats</div>
+    <div class="stat">{{ seats_used }}<span class="stat-label"> / {{ (org.seat_limit or (plan.seat_limit if plan else 5)) + sub.seats }}</span></div>
+    <form method="post" action="/billing/seats">
+      <div class="form-row"><label>Additional seats</label><input name="quantity" value="1" type="number"></div>
+      <button type="submit">Buy seats</button>
+    </form>
+  </div>
+  <div class="card">
+    <div class="stat-label">Account credit</div>
+    <div class="stat">${{ "%.2f"|format(credit / 100) }}</div>
+    <form method="post" action="/billing/credit">
+      <div class="form-row"><label>Adjustment (cents, can be negative)</label><input name="amount_cents" value="0"></div>
+      <div class="form-row"><label>Reason</label><input name="reason"></div>
+      <button class="ghost" type="submit">Apply</button>
+    </form>
+  </div>
+</div>
+<div class="card">
+  <h2>Change plan</h2>
+  <div class="grid">
+  {% for p in plans %}
+    <form method="post" action="/billing/plan">
+      <input type="hidden" name="plan_code" value="{{ p.code }}">
+      <button class="{% if p.code==sub.plan_code %}ghost{% endif %}" type="submit" style="width:100%;">
+        {{ p.name }} — ${{ "%.0f"|format(p.price_cents / 100) }}/mo
+      </button>
+    </form>
+  {% endfor %}
+  </div>
+</div>
+<div class="card">
+  <h2>Coupon</h2>
+  <form method="post" action="/billing/coupon" style="display:flex; gap:8px;">
+    <input name="code" value="{{ coupon_code or '' }}" placeholder="CODE" style="flex:1;">
+    <button type="submit">Redeem</button>
+  </form>
+</div>
+<div class="card">
+  <h2>Recent invoices</h2>
+  <table>
+    <thead><tr><th>Number</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for inv in invoices %}
+      <tr>
+        <td><a href="/billing/invoices/{{ inv.id }}">{{ inv.number }}</a></td>
+        <td>${{ "%.2f"|format(inv.amount_cents / 100) }}</td>
+        <td>{{ inv.status }}</td>
+        <td>
+          {% if inv.status == "open" %}
+          <form method="post" action="/billing/invoices/{{ inv.id }}/pay" style="display:inline;">
+            <input type="hidden" name="idempotency_key" value="">
+            <button class="ghost" type="submit">pay</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="muted">No invoices yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p><a href="/billing/invoices">All invoices</a></p>
+</div>
+{% endblock %}

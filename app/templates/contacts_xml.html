@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}XML contacts import — Worklane{% endblock %}
+{% block content %}
+<h1>Legacy XML contacts import</h1>
+<div class="card">
+  {% if imported is defined %}
+  <div class="flash ok">Imported {{ imported }} contacts.</div>
+  {% endif %}
+  <form method="post" action="/import/contacts.xml">
+    <div class="form-row"><label>XML</label><textarea name="xml_text" rows="10" style="width:100%;" placeholder="<contacts><contact><name>…</name></contact></contacts>"></textarea></div>
+    <button type="submit">Import</button>
+  </form>
+</div>
+{% endblock %}

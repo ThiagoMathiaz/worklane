@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Delivery log — Worklane{% endblock %}
+{% block content %}
+<h1>Delivery log</h1>
+<form method="get" action="/webhooks/deliveries" class="card" style="display:flex; gap:8px;">
+  <input name="event" value="{{ event }}" placeholder="event filter…">
+  <input name="status" value="{{ status }}" placeholder="status…">
+  <button type="submit">Filter</button>
+</form>
+<div class="card">
+<table>
+  <thead><tr><th>Event</th><th>Status</th><th>Attempts</th><th>Response</th><th>Payload</th></tr></thead>
+  <tbody>
+  {% for d in deliveries %}
+    <tr>
+      <td>{{ d.event | safe }}</td>
+      <td>{{ d.status }}</td>
+      <td>{{ d.attempts }}</td>
+      <td class="muted">{{ d.last_response_code or "" }}</td>
+      <td class="muted"><code>{{ d.payload[:80] }}…</code></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">No deliveries.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

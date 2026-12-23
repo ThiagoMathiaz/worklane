@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Environment — Worklane{% endblock %}
+{% block content %}
+<h1>Runtime environment</h1>
+<div class="card">
+<table>
+  <thead><tr><th>Key</th><th>Value</th></tr></thead>
+  <tbody>
+  {% for k, v in rows.items() %}
+    <tr><td><code>{{ k }}</code></td><td class="muted">{{ v }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

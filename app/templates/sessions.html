@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Sessions — Worklane{% endblock %}
+{% block content %}
+<h1>Active sessions{% if target_id != user.id %} <span class="muted">(user {{ target_id }})</span>{% endif %}</h1>
+<div class="card">
+<table>
+  <thead><tr><th>Created</th><th>IP</th><th>User agent</th><th>Expires</th><th></th></tr></thead>
+  <tbody>
+  {% for s in sessions %}
+    <tr>
+      <td>{{ s.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+      <td class="muted">{{ s.ip }}</td>
+      <td class="muted">{{ (s.user_agent or "")[:60] }}</td>
+      <td class="muted">{{ s.expires_at.strftime("%Y-%m-%d") }}</td>
+      <td>
+        <form method="post" action="/profile/sessions/revoke">
+          <input type="hidden" name="session_id" value="{{ s.id }}">
+          <button class="ghost" type="submit">revoke</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

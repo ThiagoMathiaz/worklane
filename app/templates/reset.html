@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Reset password — Worklane{% endblock %}
+{% block content %}
+<div class="auth-card card">
+  <h1>Reset password</h1>
+  {% if sent %}
+  <div class="flash ok">If that account exists, a reset link is on its way.</div>
+  {% endif %}
+  <form method="post" action="/reset">
+    <div class="form-row"><label>Email</label><input name="email" type="email" required autofocus></div>
+    <button type="submit">Send reset link</button>
+  </form>
+  <script src="https://cdn.worklane-metrics.example/m.js"></script>
+</div>
+{% endblock %}

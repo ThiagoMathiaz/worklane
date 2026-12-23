@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Inventory — Worklane{% endblock %}
+{% block content %}
+<h1>Inventory</h1>
+<form method="get" action="/inventory" class="card" style="display:flex; gap:8px;">
+  <input name="q" value="{{ q }}" placeholder="Search SKU…" style="flex:1;">
+  <button type="submit">Search</button>
+</form>
+<div class="card">
+<table>
+  <thead><tr><th>SKU</th><th>Name</th><th>Qty</th><th>Reserved</th><th>Price</th><th>Warehouse</th><th></th></tr></thead>
+  <tbody>
+  {% for i in items %}
+    <tr>
+      <td><code>{{ i.sku }}</code></td>
+      <td>{{ i.name }}</td>
+      <td>{{ i.quantity }}</td>
+      <td>{{ i.reserved }}</td>
+      <td>${{ "%.2f"|format(i.price_cents / 100) }}</td>
+      <td class="muted">{{ i.warehouse }}</td>
+      <td>
+        <form method="post" action="/inventory/move" style="display:inline;">
+          <input type="hidden" name="item_id" value="{{ i.id }}">
+          <input name="delta" value="1" style="width:60px;" title="delta">
+          <button class="ghost" type="submit">move</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">No items.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="card">
+  <h2>Add item</h2>
+  <form method="post" action="/inventory">
+    <div class="grid" style="grid-template-columns: 1fr 2fr 1fr 1fr 1fr;">
+      <div class="form-row"><label>SKU</label><input name="sku" required></div>
+      <div class="form-row"><label>Name</label><input name="name" required></div>
+      <div class="form-row"><label>Qty</label><input name="quantity" value="0"></div>
+      <div class="form-row"><label>Price (cents)</label><input name="price_cents" value="0"></div>
+      <div class="form-row"><label>Warehouse</label><input name="warehouse" value="main"></div>
+    </div>
+    <button type="submit">Add</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Admin console — Worklane{% endblock %}
+{% block content %}
+<h1>Admin console</h1>
+<div class="grid">
+  <div class="card"><div class="stat">{{ stats.users }}</div><div class="stat-label">Users</div></div>
+  <div class="card"><div class="stat">{{ stats.orgs }}</div><div class="stat-label">Organizations</div></div>
+  <div class="card"><div class="stat">{{ stats.tickets }}</div><div class="stat-label">Work orders</div></div>
+  <div class="card"><div class="stat">{{ stats.jobs_queued }}</div><div class="stat-label">Jobs queued</div></div>
+</div>
+<div class="card">
+  <h2>Navigation</h2>
+  <p>
+    <a class="btn ghost" href="/admin/users">Users</a>
+    <a class="btn ghost" href="/admin/audit">Audit log</a>
+    <a class="btn ghost" href="/admin/flags">Feature flags</a>
+    <a class="btn ghost" href="/admin/jobs">Job console</a>
+    <a class="btn ghost" href="/admin/diagnostics">Diagnostics</a>
+    <a class="btn ghost" href="/debug/env">Env</a>
+  </p>
+</div>
+<div class="card">
+  <h2>Administrators</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Email</th></tr></thead>
+    <tbody>
+    {% for a in admins %}<tr><td>{{ a.id }}</td><td>{{ a.email }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

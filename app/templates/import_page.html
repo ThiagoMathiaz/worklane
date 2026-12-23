@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Import — Worklane{% endblock %}
+{% block content %}
+<h1>Import</h1>
+<div class="grid" style="grid-template-columns: 1fr 1fr;">
+  <div class="card">
+    <h2>Upload file</h2>
+    <form method="post" action="/import" enctype="multipart/form-data">
+      <div class="form-row"><label>File (CSV / YAML / XML)</label><input type="file" name="file" required></div>
+      <div class="form-row"><label>Format</label>
+        <select name="kind">
+          <option value="csv">CSV (auto-detect)</option>
+          <option value="yaml">YAML</option>
+          <option value="xml">XML</option>
+        </select>
+      </div>
+      <button type="submit">Upload &amp; queue</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Import from URL</h2>
+    <form method="post" action="/import">
+      <div class="form-row"><label>Source URL</label><input name="source_url" placeholder="https://…/customers.csv" style="width:100%;"></div>
+      <button type="submit">Fetch &amp; queue</button>
+    </form>
+    <h2>Legacy XML contacts</h2>
+    <p><a class="btn ghost" href="/import/contacts.xml">Paste XML</a></p>
+  </div>
+</div>
+<div class="card">
+  <h2>Recent jobs</h2>
+  <table>
+    <thead><tr><th>Job</th><th>File</th><th>Kind</th><th>Status</th><th>Rows</th><th>Created</th></tr></thead>
+    <tbody>
+    {% for j in jobs %}
+      <tr>
+        <td><a href="/import/{{ j.id }}">#{{ j.id }}</a></td>
+        <td class="muted">{{ j.filename }}</td>
+        <td>{{ j.kind }}</td>
+        <td>{{ j.status }}</td>
+        <td>{{ j.processed_rows }}/{{ j.total_rows }}</td>
+        <td class="muted">{{ j.created_at.strftime("%m-%d %H:%M") }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">No import jobs.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Export — Worklane{% endblock %}
+{% block content %}
+<h1>Export</h1>
+<div class="card">
+  <h2>New export</h2>
+  <form method="post" action="/export">
+    <div class="grid" style="grid-template-columns: 1fr 1fr 1fr;">
+      <div class="form-row"><label>Kind</label>
+        <select name="kind">
+          <option value="tickets_csv">Work orders (CSV)</option>
+          <option value="tickets_html">Work orders (HTML)</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Max rows</label><input name="max_rows" value="5000" data-max="50000"></div>
+      <div class="form-row"><label>Format</label>
+        <select name="fmt">
+          <option value="public">public</option>
+          <option value="full">full (with internal notes)</option>
+        </select>
+      </div>
+    </div>
+    <label><input type="checkbox" name="include_deleted" value="1"> include deleted records</label>
+    <p><button type="submit">Queue export</button></p>
+  </form>
+</div>
+<div class="card">
+  <h2>Preview a remote file</h2>
+  <form method="post" action="/export/preview">
+    <div class="form-row"><label>URL</label><input name="url" placeholder="https://…" style="width:100%;"></div>
+    <button class="ghost" type="submit">Preview</button>
+  </form>
+</div>
+<div class="card">
+  <h2>Recent exports</h2>
+  <table>
+    <thead><tr><th>Job</th><th>Kind</th><th>Status</th><th>Created</th><th></th></tr></thead>
+    <tbody>
+    {% for j in jobs %}
+      <tr>
+        <td>#{{ j.id }}</td>
+        <td class="muted">{{ j.kind }}</td>
+        <td>{{ j.status }}</td>
+        <td class="muted">{{ j.created_at.strftime("%m-%d %H:%M") }}</td>
+        <td>{% if j.status == "done" %}<a href="/export/{{ j.id }}/download">download</a>{% endif %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="muted">No exports yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

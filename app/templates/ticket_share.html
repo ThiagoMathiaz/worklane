@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Shared work order — Worklane{% endblock %}
+{% block content %}
+<h1>#{{ wo.number }} {{ wo.title }}</h1>
+<p class="muted"><span class="pill {{ wo.status }}">{{ wo.status }}</span> · shared link</p>
+<div class="card">
+  <div>{{ wo.description | markdown | safe }}</div>
+</div>
+<div class="card">
+  <h2>Comments</h2>
+  {% for c in comments %}
+  <div class="notif-item"><div>{{ c.body }}</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

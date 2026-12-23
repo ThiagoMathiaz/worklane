@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Work orders — Worklane{% endblock %}
+{% block content %}
+<h1>Work orders <span class="muted">({{ total }})</span></h1>
+<form method="get" action="/tickets" class="card" id="filter-form">
+  <div class="grid" style="grid-template-columns: 2fr 1fr 1fr 1fr auto; gap:8px;">
+    <input name="q" value="{{ q }}" placeholder="Search title or description…">
+    <select name="status">
+      <option value="">Any status</option>
+      {% for s in ["new","open","pending","blocked","done","cancelled"] %}
+      <option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <select name="priority">
+      <option value="">Any priority</option>
+      {% for p in ["low","normal","high","urgent"] %}
+      <option value="{{ p }}" {% if priority==p %}selected{% endif %}>{{ p }}</option>
+      {% endfor %}
+    </select>
+    <select name="sort">
+      {% for s in ["created_at","updated_at","priority","status","number"] %}
+      <option value="{{ s }}" {% if sort==s %}selected{% endif %}>sort: {{ s }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Filter</button>
+  </div>
+</form>
+<div id="filter-state" class="card" hidden></div>
+{% if tags %}
+<div class="card">
+  <strong class="stat-label">Tags</strong>
+  <div id="tag-cloud"></div>
+</div>
+{% endif %}
+<div class="card">
+<table>
+  <thead><tr><th>#</th><th>Title</th><th>Status</th><th>Priority</th><th>Customer</th><th>Updated</th></tr></thead>
+  <tbody>
+  {% for t in tickets %}
+    <tr>
+      <td><a href="/tickets/{{ t.id }}">{{ t.number }}</a></td>
+      <td><a href="/tickets/{{ t.id }}">{{ t.title | safe }}</a></td>
+      <td><span class="pill {{ t.status }}">{{ t.status }}</span></td>
+      <td>{{ t.priority }}</td>
+      <td>{{ t.customer_id or "—" }}</td>
+      <td class="muted">{{ t.updated_at.strftime("%m-%d %H:%M") if t.updated_at else "" }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">No work orders match.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted">Page {{ page }} · <a href="/tickets/new">New work order</a></p>
+{% endblock %}
+{% block scripts %}
+<script>
+window.WL_TAGS = {{ tags | tojson }};
+window.WL_Q = "{{ q }}";
+</script>
+<script src="/static/tickets.js"></script>
+{% endblock %}

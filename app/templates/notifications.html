@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Notifications — Worklane{% endblock %}
+{% block content %}
+<h1>Notifications{% if target_id != user.id %} <span class="muted">(user {{ target_id }})</span>{% endif %}</h1>
+<div class="card">
+  {% for n in notifications %}
+  <div class="notif-item">
+    <strong>{{ n.kind }}</strong>
+    <span class="muted">· {{ n.created_at.strftime("%m-%d %H:%M") }}{% if n.read_at %} · read{% endif %}</span>
+    <div>{{ n.payload.title | safe }}{{ n.payload.message | safe }}</div>
+    {% if not n.read_at %}
+    <form method="post" action="/notifications/{{ n.id }}/read" style="display:inline;">
+      <button class="ghost" type="submit">mark read</button>
+    </form>
+    {% endif %}
+  </div>
+  {% else %}
+  <p class="muted">Nothing here.</p>
+  {% endfor %}
+</div>
+{% endblock %}

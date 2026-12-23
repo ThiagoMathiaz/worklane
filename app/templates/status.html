@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Platform status — Worklane{% endblock %}
+{% block content %}
+<h1>Platform status</h1>
+<div class="card">
+  <p>All systems operational.</p>
+  <h2>On-call operators</h2>
+  <ul class="muted">
+    {% for a in admins %}<li>{{ a.email }} (user {{ a.id }})</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

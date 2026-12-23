@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Webhooks — Worklane{% endblock %}
+{% block content %}
+<h1>Webhooks</h1>
+<p><a class="btn ghost" href="/webhooks/deliveries">Delivery log</a></p>
+<div class="card">
+  <h2>Add endpoint</h2>
+  <form method="post" action="/webhooks">
+    <div class="form-row"><label>Payload URL</label><input name="url" required style="width:100%;" placeholder="https://…"></div>
+    <div class="form-row"><label>Events (comma-separated, * wildcards ok)</label><input name="events" value="ticket.created,ticket.updated" style="width:100%;"></div>
+    <div class="form-row"><label>Description</label><input name="description"></div>
+    <button type="submit">Create</button>
+  </form>
+</div>
+<div class="card">
+<table>
+  <thead><tr><th>URL</th><th>Events</th><th>Active</th><th></th></tr></thead>
+  <tbody>
+  {% for ep in endpoints %}
+    <tr>
+      <td><a href="/webhooks/{{ ep.id }}">{{ ep.url }}</a></td>
+      <td class="muted">{{ ep.events | join(", ") }}</td>
+      <td>{{ "yes" if ep.active else "no" }}</td>
+      <td>
+        <form method="post" action="/webhooks/{{ ep.id }}/test" style="display:inline;"><button class="ghost" type="submit">test</button></form>
+        <form method="post" action="/webhooks/{{ ep.id }}/delete" style="display:inline;"><button class="ghost" type="submit">delete</button></form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="muted">No endpoints.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

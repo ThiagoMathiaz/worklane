@@ -1,0 +1,64 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: worklane
+      POSTGRES_PASSWORD: "***"
+      POSTGRES_DB: worklane
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U worklane"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  web:
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    environment: &appenv
+      DATABASE_URL: "postgresql+psycopg://worklane:***@db:5432/worklane"
+      REDIS_URL: redis://redis:6379/0
+      WORKLANE_SECRET: ${WORKLANE_SECRET:-wl_9f2c71ab4d8e4f309c5a1e6b7d4c2f80}
+      BASE_URL: ${BASE_URL:-http://localhost:8080}
+      UPLOAD_DIR: /data/uploads
+      OUTBOX_DIR: /data/outbox
+    ports:
+      - "${WEB_PORT:-8080}:8000"
+    volumes:
+      - uploads:/data/uploads
+      - outbox:/data/outbox
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build: .
+    command: python -m worker.main
+    environment: *appenv
+    volumes:
+      - uploads:/data/uploads
+      - outbox:/data/outbox
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:
+  uploads:
+  outbox:

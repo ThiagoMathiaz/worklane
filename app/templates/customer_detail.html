@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ customer.name }} — Worklane{% endblock %}
+{% block content %}
+<h1>{{ customer.name }}</h1>
+<p class="muted">{{ customer.email or "" }} {{ customer.phone or "" }}</p>
+<div class="card">
+  <p>{{ customer.address or "" }}</p>
+  <p class="muted">{{ customer.notes or "" }}</p>
+  <a class="btn ghost" href="/customers/{{ customer.id }}?edit=1">Edit</a>
+</div>
+<div class="card">
+  <h2>Work orders</h2>
+  <table>
+    <thead><tr><th>#</th><th>Title</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for t in tickets %}
+      <tr><td><a href="/tickets/{{ t.id }}">{{ t.number }}</a></td><td>{{ t.title }}</td><td>{{ t.status }}</td></tr>
+    {% else %}
+      <tr><td colspan="3" class="muted">None.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

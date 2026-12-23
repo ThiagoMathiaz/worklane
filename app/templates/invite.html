@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Invite — Worklane{% endblock %}
+{% block content %}
+<h1>Invite to {{ org.name }}</h1>
+<div class="card">
+  {% if sent %}<div class="flash ok">Invitation sent to {{ sent }}.</div>{% endif %}
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post" action="/org/invite">
+    <div class="form-row"><label>Email</label><input name="email" type="email" required style="width:100%;"></div>
+    <div class="form-row"><label>Role</label>
+      <select name="role">
+        {% for r in ["admin","agent","member","guest"] %}<option value="{{ r }}">{{ r }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit">Send invitation</button>
+  </form>
+</div>
+{% endblock %}

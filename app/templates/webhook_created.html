@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Endpoint created — Worklane{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Endpoint created</h2>
+  <p>Store this signing secret now — it is not shown again:</p>
+  <pre>{{ plaintext_secret }}</pre>
+  <p><a class="btn" href="/webhooks/{{ endpoint.id }}">Open endpoint</a></p>
+</div>
+{% endblock %}

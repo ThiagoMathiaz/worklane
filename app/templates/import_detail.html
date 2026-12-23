@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Import job #{{ job.id }} — Worklane{% endblock %}
+{% block content %}
+<h1>Import job #{{ job.id }}</h1>
+<div class="card">
+  <p class="muted">{{ job.filename }} · {{ job.kind }} · status: {{ job.status }} · {{ job.processed_rows }}/{{ job.total_rows }} rows</p>
+  {% if job.errors %}
+  <h2>Errors</h2>
+  <div class="error-box">
+    {% for e in job.errors %}
+    <div class="import-error">row {{ e.row }}: {{ e.error | safe }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <form method="post" action="/import/{{ job.id }}/resume">
+    <button class="ghost" type="submit">Re-queue job</button>
+  </form>
+</div>
+{% endblock %}

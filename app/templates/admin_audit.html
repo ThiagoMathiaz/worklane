@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Admin — audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+<form method="get" action="/admin/audit" class="card" style="display:flex; gap:8px;">
+  <input name="action" value="{{ action }}" placeholder="action filter…">
+  <input name="org_id" value="{{ org_id }}" placeholder="org id…">
+  <button type="submit">Filter</button>
+</form>
+<div class="card">
+<table>
+  <thead><tr><th>When</th><th>Org</th><th>Actor</th><th>Action</th><th>Target</th><th>IP</th><th>Meta</th></tr></thead>
+  <tbody>
+  {% for e in entries %}
+    <tr>
+      <td class="muted">{{ e.created_at.strftime("%m-%d %H:%M:%S") }}</td>
+      <td>{{ e.org_id or "—" }}</td>
+      <td>{{ e.actor_id or "—" }}</td>
+      <td><code>{{ e.action }}</code></td>
+      <td class="muted">{{ e.target_type }}/{{ e.target_id }}</td>
+      <td class="muted">{{ e.ip }}</td>
+      <td class="muted"><code>{{ (e.metadata | string)[:80] }}</code></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p><a class="btn ghost" href="/admin/logs?path=app.log">Download raw log</a></p>
+{% endblock %}

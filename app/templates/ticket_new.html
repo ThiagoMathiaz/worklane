@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}New work order — Worklane{% endblock %}
+{% block content %}
+<h1>New work order</h1>
+<div class="card">
+  <form method="post" action="/tickets">
+    <div class="form-row"><label>Title</label><input name="title" required style="width:100%;"></div>
+    <div class="form-row"><label>Description (markdown)</label><textarea name="description" rows="6" style="width:100%;"></textarea></div>
+    <div class="grid" style="grid-template-columns: 1fr 1fr 1fr;">
+      <div class="form-row"><label>Customer</label>
+        <select name="customer_id"><option value="">—</option>
+        {% for c in customers %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-row"><label>Assignee</label>
+        <select name="assignee_id"><option value="">—</option>
+        {% for a in agents %}<option value="{{ a.id }}">{{ a.display_name or a.email }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-row"><label>Priority</label>
+        <select name="priority">
+          {% for p in ["low","normal","high","urgent"] %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns: 1fr 1fr;">
+      <div class="form-row"><label>SLA hours</label><input name="sla_hours" value="24"></div>
+      <div class="form-row"><label>Due override (ISO)</label><input name="due_at" placeholder="2026-01-01T12:00:00Z"></div>
+    </div>
+    <div class="form-row"><label>Tags (comma-separated)</label><input name="tag" style="width:100%;"></div>
+    <button type="submit">Create</button>
+  </form>
+</div>
+{% endblock %}

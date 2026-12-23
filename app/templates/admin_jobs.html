@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Admin — jobs{% endblock %}
+{% block content %}
+<h1>Job console</h1>
+<div class="card">
+<table>
+  <thead><tr><th>Job</th><th>Queue</th><th>Status</th><th>Attempts</th><th>Payload</th><th>Created</th><th></th></tr></thead>
+  <tbody>
+  {% for j in jobs %}
+    <tr>
+      <td>#{{ j.id }}</td>
+      <td><code>{{ j.queue }}</code></td>
+      <td>{{ j.status }}</td>
+      <td>{{ j.attempts }}</td>
+      <td class="muted"><code>{{ (j.payload | string)[:60] }}</code></td>
+      <td class="muted">{{ j.created_at.strftime("%m-%d %H:%M") }}</td>
+      <td>
+        <form method="post" action="/admin/jobs/{{ j.id }}/replay" style="display:inline;">
+          <button class="ghost" type="submit">replay</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">No jobs recorded.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

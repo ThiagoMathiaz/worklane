@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{% if customer %}Edit customer{% else %}New customer{% endif %} — Worklane{% endblock %}
+{% block content %}
+<h1>{% if customer %}Edit {{ customer.name }}{% else %}New customer{% endif %}</h1>
+<div class="card">
+  <form method="post" action="{% if customer %}/customers/{{ customer.id }}{% else %}/customers{% endif %}">
+    <div class="form-row"><label>Name</label><input name="name" value="{{ customer.name if customer else '' }}" required style="width:100%;"></div>
+    <div class="grid" style="grid-template-columns: 1fr 1fr;">
+      <div class="form-row"><label>Email</label><input name="email" value="{{ customer.email if customer and customer.email else '' }}" style="width:100%;"></div>
+      <div class="form-row"><label>Phone</label><input name="phone" value="{{ customer.phone if customer and customer.phone else '' }}" style="width:100%;"></div>
+    </div>
+    <div class="form-row"><label>Address</label><textarea name="address" rows="2" style="width:100%;">{{ customer.address if customer and customer.address else '' }}</textarea></div>
+    <div class="form-row"><label>Notes</label><textarea name="notes" rows="3" style="width:100%;">{{ customer.notes if customer and customer.notes else '' }}</textarea></div>
+    <button type="submit">Save</button>
+  </form>
+</div>
+{% endblock %}

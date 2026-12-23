@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Customers — Worklane{% endblock %}
+{% block content %}
+<h1>Customers</h1>
+<form method="get" action="/customers" class="card" style="display:flex; gap:8px;">
+  <input name="q" value="{{ q }}" placeholder="Search name or email…" style="flex:1;">
+  <button type="submit">Search</button>
+  <a class="btn ghost" href="/customers/new">New customer</a>
+</form>
+<div class="card">
+<table>
+  <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th></th></tr></thead>
+  <tbody>
+  {% for c in customers %}
+    <tr>
+      <td><a href="/customers/{{ c.id }}">{{ c.name }}</a></td>
+      <td class="muted">{{ c.email or "—" }}</td>
+      <td class="muted">{{ c.phone or "—" }}</td>
+      <td>
+        <form method="post" action="/customers/{{ c.id }}/delete" style="display:inline;">
+          <button class="ghost" type="submit">delete</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="muted">No customers yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

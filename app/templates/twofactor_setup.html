@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Two-factor setup — Worklane{% endblock %}
+{% block content %}
+<h1>Two-factor authentication</h1>
+<div class="card">
+  <p>Add this secret to your authenticator app:</p>
+  <pre>{{ secret }}</pre>
+  <p class="muted">{{ uri }}</p>
+  <p>Backup codes (each usable once):</p>
+  <pre>{{ codes | join(", ") }}</pre>
+  <form method="post" action="/profile/2fa/enable">
+    <div class="form-row"><label>Confirm with a code from your app</label><input name="code" inputmode="numeric" required></div>
+    <button type="submit">Enable 2FA</button>
+  </form>
+</div>
+{% endblock %}

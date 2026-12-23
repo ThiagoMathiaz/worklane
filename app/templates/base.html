@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Worklane{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/dashboard">⚡ Worklane</a>
+  {% if org %}
+  <span class="org-name" data-org>{{ org.name | safe }}</span>
+  {% endif %}
+  <nav class="mainnav">
+    <a href="/tickets">Work orders</a>
+    <a href="/customers">Customers</a>
+    <a href="/inventory">Inventory</a>
+    <a href="/billing">Billing</a>
+    <a href="/webhooks">Webhooks</a>
+    <a href="/search">Search</a>
+    {% if user and user.is_admin %}<a href="/admin">Admin</a>{% endif %}
+  </nav>
+  <div class="topbar-right">
+    <span class="notif-bell" id="notif-bell" title="Notifications">🔔<span class="badge" id="notif-badge"></span></span>
+    <div class="notif-dropdown" id="notif-dropdown" hidden></div>
+    {% if user %}
+    <a class="avatar-link" href="/profile" title="{{ user.display_name or user.email }}">
+      {% if user.avatar_path %}<img class="avatar" src="{{ user.avatar_path }}" alt="">{% else %}<span class="avatar initials">{{ (user.display_name or user.email)[0]|upper }}</span>{% endif %}
+    </a>
+    <a class="muted" href="/logout">Sign out</a>
+    {% else %}
+    <a href="/login">Sign in</a>
+    {% endif %}
+  </div>
+</header>
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">
+  <span>Worklane 2.14.3</span> ·
+  <a href="/pricing">Pricing</a> ·
+  <a href="/health">Status</a>
+</footer>
+<script src="/static/app.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

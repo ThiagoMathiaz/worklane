@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ wo.title }} — Worklane{% endblock %}
+{% block content %}
+<h1>#{{ wo.number }} {{ wo.title }}</h1>
+<p class="muted">
+  <span class="pill {{ wo.status }}">{{ wo.status }}</span>
+  {{ wo.priority }} priority ·
+  reported {{ wo.created_at.strftime("%Y-%m-%d %H:%M") }} ·
+  {% if wo.assignee_id %}assigned to user {{ wo.assignee_id }}{% else %}unassigned{% endif %}
+</p>
+<div class="card">
+  <div class="wo-description">{{ wo.description | markdown | safe }}</div>
+  {% if wo.tags %}
+  <p>{% for t in wo.tags %}<span class="tag">{{ t }}</span>{% endfor %}</p>
+  {% endif %}
+  {% for k, v in wo.custom_fields.items() %}
+  <p class="muted">{{ k }}: <span data-field>{{ v | safe }}</span></p>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h2>Transition</h2>
+  <form method="post" action="/tickets/{{ wo.id }}/transition" style="display:inline-block; margin-right:8px;">
+    <select name="status">
+      {% for s in ["open","pending","blocked","done","cancelled"] %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+    </select>
+    <button type="submit">Apply</button>
+  </form>
+  <form method="post" action="/tickets/{{ wo.id }}/duplicate" style="display:inline-block;">
+    <button class="ghost" type="submit">Duplicate</button>
+  </form>
+  <button class="ghost" id="copy-link" type="button">Copy share link</button>
+</div>
+
+<div class="card">
+  <h2>Comments</h2>
+  {% for c in comments %}
+  <div class="notif-item">
+    <strong>{{ "internal note" if c.is_internal else "comment" }}</strong>
+    <span class="muted">· user {{ c.author_id }} · {{ c.created_at.strftime("%m-%d %H:%M") }}</span>
+    <div>{{ c.body }}</div>
+    <form method="post" action="/comments/{{ c.id }}/delete" style="display:inline;">
+      <button class="ghost" type="submit">delete</button>
+    </form>
+  </div>
+  {% else %}
+  <p class="muted">No comments yet.</p>
+  {% endfor %}
+  <form method="post" action="/tickets/{{ wo.id }}/comments">
+    <div class="form-row"><textarea name="body" rows="3" style="width:100%;" placeholder="Write a comment…"></textarea></div>
+    <label><input type="checkbox" name="internal" value="1"> internal note</label>
+    <button type="submit">Comment</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Attachments</h2>
+  <ul>
+  {% for a in attachments %}
+    <li><a href="/attachments/{{ a.id }}">{{ a.original_name | safe }}</a> <span class="muted">({{ a.size }} bytes)</span></li>
+  {% endfor %}
+  </ul>
+  <form method="post" action="/tickets/{{ wo.id }}/attachments" enctype="multipart/form-data">
+    <div class="form-row"><input type="file" name="file" required></div>
+    <button type="submit">Upload</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Edit</h2>
+  <form method="post" action="/tickets/{{ wo.id }}">
+    <div class="form-row"><label>Title</label><input name="title" value="{{ wo.title }}"></div>
+    <div class="form-row"><label>Description</label><textarea name="description" rows="4" style="width:100%;">{{ wo.description }}</textarea></div>
+    <div class="form-row"><label>Priority</label>
+      <select name="priority">
+        {% for p in ["low","normal","high","urgent"] %}<option value="{{ p }}" {% if wo.priority==p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit">Save</button>
+  </form>
+</div>
+{% endblock %}

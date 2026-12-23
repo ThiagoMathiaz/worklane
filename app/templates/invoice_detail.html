@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Invoice {{ invoice.number }} — Worklane{% endblock %}
+{% block content %}
+<h1>Invoice {{ invoice.number }}</h1>
+<div class="card">
+  <p class="muted">{{ org.name if org else "Org " ~ invoice.org_id }} · {{ invoice.status }}</p>
+  <table>
+    <thead><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Amount</th></tr></thead>
+    <tbody>
+    {% for l in lines %}
+      <tr>
+        <td>{{ l.description }}</td>
+        <td>{{ l.qty }}</td>
+        <td>${{ "%.2f"|format(l.unit_price_cents / 100) }}</td>
+        <td>${{ "%.2f"|format(l.amount_cents / 100) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <h2>Total: ${{ "%.2f"|format(invoice.amount_cents / 100) }}</h2>
+  <p class="muted">Signature: <code>{{ sig }}</code></p>
+  <p><a class="btn ghost" href="/billing/invoices/{{ invoice.id }}/pdf">Download PDF</a></p>
+</div>
+{% endblock %}

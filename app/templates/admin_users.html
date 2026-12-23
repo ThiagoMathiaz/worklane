@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Admin — users{% endblock %}
+{% block content %}
+<h1>Users</h1>
+<form method="get" action="/admin/users" class="card" style="display:flex; gap:8px;">
+  <input name="email" value="{{ email }}" placeholder="Filter by email…" style="flex:1;">
+  <button type="submit">Filter</button>
+</form>
+<div class="card">
+<table>
+  <thead><tr><th>ID</th><th>Email</th><th>Name</th><th>Admin</th><th>Verified</th><th>Created</th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td>{{ u.id }}</td>
+      <td>{{ u.email }}</td>
+      <td class="muted">{{ u.display_name or "—" }}</td>
+      <td>{{ "yes" if u.is_admin else "" }}</td>
+      <td>{{ "yes" if u.is_verified else "no" }}</td>
+      <td class="muted">{{ u.created_at.strftime("%Y-%m-%d") }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

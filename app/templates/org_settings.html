@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Organization settings — Worklane{% endblock %}
+{% block content %}
+<h1>Organization settings</h1>
+<div class="grid" style="grid-template-columns: 1fr 1fr;">
+  <div class="card">
+    <h2>General</h2>
+    <form method="post" action="/org/settings">
+      <div class="form-row"><label>Name</label><input name="name" value="{{ org.name }}"></div>
+      <div class="form-row"><label>Settings JSON</label><textarea name="settings_json" rows="4" style="width:100%;">{{ org.settings }}</textarea></div>
+      <button type="submit">Save</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Verify domain</h2>
+    {% if verified is defined %}
+      <p>{% if verified %}✅ Domain verified.{% else %}❌ Could not verify {{ domain }}.{% endif %}</p>
+    {% endif %}
+    <form method="post" action="/import/verify-domain">
+      <div class="form-row"><label>Domain</label><input name="domain" placeholder="acme.example"></div>
+      <button class="ghost" type="submit">Verify</button>
+    </form>
+    <h2>Feature flags</h2>
+    <ul class="muted">
+      {% for f in flags %}<li><code>{{ f.key }}</code>: {{ "on" if f.enabled else "off" }}</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+<div class="card">
+  <h2>Danger zone</h2>
+  <form method="post" action="/org/delete" onsubmit="return confirm('Delete {{ org.name }}?');">
+    <button class="ghost" type="submit">Delete organization</button>
+  </form>
+</div>
+{% endblock %}

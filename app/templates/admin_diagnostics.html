@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Admin — diagnostics{% endblock %}
+{% block content %}
+<h1>Diagnostics</h1>
+<div class="card">
+  <form method="get" action="/admin/diagnostics">
+    <div class="form-row"><label>SQL (read-only consoles use a replica; this one does not)</label>
+      <textarea name="sql" rows="4" style="width:100%; font-family:monospace;">{{ sql }}</textarea>
+    </div>
+    <button type="submit">Run</button>
+  </form>
+</div>
+{% if rows is not none %}
+<div class="card">
+  <h2>Result ({{ rows|length }} row(s))</h2>
+  <table>
+    {% if rows %}
+    <thead><tr>{% for k in rows[0].keys() %}<th>{{ k }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>{% for v in r.values() %}<td class="muted">{{ v }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+    {% endif %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Export job #{{ job.id }} — Worklane{% endblock %}
+{% block content %}
+<h1>Export job #{{ job.id }}</h1>
+<div class="card">
+  <p class="muted">{{ job.kind }} · status: {{ job.status }}</p>
+  <pre>{{ job.params }}</pre>
+  {% if job.status == "done" %}
+  <p><a class="btn" href="/export/{{ job.id }}/download">Download</a></p>
+  {% else %}
+  <p class="muted">Still processing…</p>
+  {% endif %}
+</div>
+{% endblock %}

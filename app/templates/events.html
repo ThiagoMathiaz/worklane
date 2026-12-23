@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Live updates — Worklane{% endblock %}
+{% block content %}
+<h1>Live updates</h1>
+<div class="card">
+  <p class="muted">Server-sent events for the active organization. Channel is selected by <code>org_id</code>.</p>
+  <div id="event-log"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var org = params.get("org_id") || window.WL_ORG || 0;
+  var log = document.getElementById("event-log");
+  var es = new EventSource("/events/stream?org_id=" + encodeURIComponent(org));
+  es.onmessage = function (ev) {
+    var div = document.createElement("div");
+    div.className = "notif-item";
+    div.textContent = ev.data;
+    log.prepend(div);
+  };
+})();
+</script>
+{% endblock %}

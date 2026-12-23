@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Webhook endpoint — Worklane{% endblock %}
+{% block content %}
+<h1>Webhook endpoint</h1>
+<div class="card">
+  <form method="post" action="/webhooks/{{ endpoint.id }}">
+    <div class="form-row"><label>URL</label><input name="url" value="{{ endpoint.url }}" style="width:100%;"></div>
+    <div class="form-row"><label>Events</label><input name="events" value="{{ endpoint.events | join(',') }}" style="width:100%;"></div>
+    <div class="form-row"><label><input type="checkbox" name="active" value="on" {% if endpoint.active %}checked{% endif %}> active</label></div>
+    <button type="submit">Save</button>
+  </form>
+  <p class="muted">Secret (encrypted at rest): <code>{{ endpoint.secret[:24] }}…</code></p>
+</div>
+<div class="card">
+  <h2>Recent deliveries</h2>
+  <table>
+    <thead><tr><th>Event</th><th>Status</th><th>Attempts</th><th>Response</th><th>When</th></tr></thead>
+    <tbody>
+    {% for d in deliveries %}
+      <tr>
+        <td>{{ d.event | safe }}</td>
+        <td>{{ d.status }}</td>
+        <td>{{ d.attempts }}</td>
+        <td class="muted">{{ d.last_response_code or "" }} {{ (d.last_error or "")[:60] }}</td>
+        <td class="muted">{{ d.created_at.strftime("%m-%d %H:%M") }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="muted">No deliveries yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

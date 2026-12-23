@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Profile — Worklane{% endblock %}
+{% block content %}
+<h1>Profile</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<div class="grid" style="grid-template-columns: 1fr 1fr;">
+  <div class="card">
+    <h2>Account</h2>
+    <form method="post" action="/profile" id="profile-form">
+      <div class="form-row"><label>Display name</label><input name="display_name" value="{{ user.display_name }}"></div>
+      <div class="form-row"><label>Locale</label>
+        <select name="locale">
+          {% for l in ["en","pt-BR","es","de"] %}<option value="{{ l }}" {% if user.locale==l %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select>
+      </div>
+      <input type="hidden" name="totp_enabled" value="{{ 'on' if user.totp_enabled else 'off' }}">
+      <button type="submit">Save</button>
+      <a class="btn ghost" href="/profile/2fa">{% if user.totp_enabled %}2FA: on{% else %}Set up 2FA{% endif %}</a>
+      <a class="btn ghost" href="/profile/sessions">Sessions</a>
+    </form>
+    <script>
+      // Server-rendered user state for the client-side settings panel.
+      var wl_user = {
+        id: {{ user.id }},
+        email: "{{ user.email }}",
+        name: {{ user.display_name | safe }},
+        locale: "{{ user.locale }}",
+        avatar: "{{ user.avatar_path or '' }}"
+      };
+      document.getElementById("profile-form").addEventListener("submit", function () {
+        localStorage.setItem("wl_user", JSON.stringify(wl_user));
+      });
+    </script>
+  </div>
+  <div class="card">
+    <h2>Change password</h2>
+    <form method="post" action="/profile/password">
+      <div class="form-row"><label>Current</label><input name="current" type="password" required></div>
+      <div class="form-row"><label>New</label><input name="new" type="password" required minlength="8"></div>
+      <button type="submit">Update</button>
+    </form>
+    <h2>Avatar</h2>
+    <form method="post" action="/profile/avatar" enctype="multipart/form-data">
+      <div class="form-row"><input type="file" name="file" accept="image/*"></div>
+      <button class="ghost" type="submit">Upload</button>
+    </form>
+    <form method="post" action="/profile/avatar-url">
+      <div class="form-row"><label>…or from URL</label><input name="url" placeholder="https://…"></div>
+      <button class="ghost" type="submit">Fetch</button>
+    </form>
+    <form method="post" action="/import/avatars" enctype="multipart/form-data">
+      <div class="form-row"><label>Bulk avatar archive (.tar)</label><input type="file" name="file"></div>
+      <button class="ghost" type="submit">Import archive</button>
+    </form>
+  </div>
+</div>
+{% if layout_state %}
+<div class="card"><h2>Saved layout</h2><pre>{{ layout_state }}</pre></div>
+{% endif %}
+{% endblock %}

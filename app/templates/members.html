@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Members — Worklane{% endblock %}
+{% block content %}
+<h1>Members <span class="muted">({{ members|length }})</span></h1>
+<p><a class="btn" href="/org/invite">Invite</a> <a class="btn ghost" href="/org/members/search?q=">Find user</a></p>
+<div class="card">
+<table>
+  <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for m in members %}
+    <tr>
+      <td>{{ m.display_name or "—" }}</td>
+      <td class="muted">{{ m.email }}</td>
+      <td>
+        <form method="post" action="/org/members/{{ m.id }}" style="display:inline;">
+          <select name="role">
+            {% for r in ["owner","admin","agent","member","guest"] %}
+            <option value="{{ r }}" {% if m.role==r %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+          </select>
+          <button class="ghost" type="submit">set</button>
+        </form>
+      </td>
+      <td>{{ m.status }}</td>
+      <td>
+        {% if m.user_id != user.id %}
+        <form method="post" action="/org/members/{{ m.id }}/remove" style="display:inline;">
+          <button class="ghost" type="submit">remove</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="card">
+  <h2>Transfer ownership</h2>
+  <form method="post" action="/org/transfer">
+    <div class="form-row"><label>User ID</label><input name="user_id" required></div>
+    <button class="ghost" type="submit">Transfer</button>
+  </form>
+</div>
+{% endblock %}

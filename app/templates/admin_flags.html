@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Admin — feature flags{% endblock %}
+{% block content %}
+<h1>Feature flags</h1>
+<div class="card">
+<table>
+  <thead><tr><th>Key</th><th>Description</th><th>State</th><th>Org overrides</th><th></th></tr></thead>
+  <tbody>
+  {% for f in flags %}
+    <tr>
+      <td><code>{{ f.key }}</code></td>
+      <td class="muted">{{ f.description }}</td>
+      <td>{{ "on" if f.enabled else "off" }}</td>
+      <td class="muted"><code>{{ f.org_overrides }}</code></td>
+      <td>
+        <form method="post" action="/admin/flags/{{ f.key }}" style="display:inline;">
+          <input type="hidden" name="enabled" value="{{ '' if f.enabled else 'on' }}">
+          <button class="ghost" type="submit">{{ "disable" if f.enabled else "enable" }}</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
